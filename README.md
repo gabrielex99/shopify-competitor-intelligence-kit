@@ -1,6 +1,6 @@
 # Automated Shopify Competitor Intelligence & Price Tracker (n8n + Apify + MCP)
 
-[![Run on Apify](https://apify.com/badge)](https://apify.com/memorable_snow_g1k/shopify-product-iq)
+[![Run on Apify](https://img.shields.io/badge/Run%20on-Apify-00C26E?style=for-the-badge)](https://apify.com/memorable_snow_g1k/shopify-product-iq)
 
 An open-source automation and AI agent distribution kit for **[Shopify ProductIQ](https://apify.com/memorable_snow_g1k/shopify-product-iq)** (`memorable_snow_g1k/shopify-product-iq`, Actor ID: `l6oz86Pv0VsqrUm2L`).
 
