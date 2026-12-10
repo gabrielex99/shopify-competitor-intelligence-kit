@@ -53,7 +53,7 @@ Curious what metrics matter most when you audit a competitor store — would tra
 
 ---
 
-## 3. X / LinkedIn (Build-in-Public Post)
+## 3A. LinkedIn (Build-in-Public Post)
 
 ```text
 Built a complete competitor intelligence pipeline for Shopify stores today — and open-sourced the n8n + MCP kit around it.
@@ -91,4 +91,18 @@ Included in the repo:
 
 Actor: https://apify.com/memorable_snow_g1k/shopify-product-iq
 GitHub kit: https://github.com/gabrielex99/shopify-competitor-intelligence-kit
+```
+
+---
+
+## 3B. X / Twitter (< 280 chars — attach `assets/apify-store-preview.png`)
+
+```text
+Built an AI competitor tracker for Shopify stores: extracts pricing, discounts & stock + generates positioning gaps.
+
+Free n8n + MCP kit:
+https://github.com/gabrielex99/shopify-competitor-intelligence-kit
+
+Actor:
+https://apify.com/memorable_snow_g1k/shopify-product-iq
 ```
