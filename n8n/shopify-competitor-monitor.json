@@ -1,0 +1,166 @@
+{
+  "name": "Shopify Competitor Intelligence & AI Price Monitor",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1,
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 9,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "a7d1e2b0-1111-4000-8000-000000000001",
+      "name": "Weekly Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/l6oz86Pv0VsqrUm2L/run-sync-get-dataset-items?token={{$env.APIFY_TOKEN}}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"storeUrls\": [\n    \"https://www.allbirds.com\",\n    \"https://www.gymshark.com\"\n  ],\n  \"maxProductsPerStore\": 50,\n  \"enableAiEnrichment\": true,\n  \"llmApiKey\": \"{{$env.OPENROUTER_API_KEY}}\",\n  \"llmModel\": \"openai/gpt-4o-mini\"\n}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "a7d1e2b0-2222-4000-8000-000000000002",
+      "name": "HTTP Request — Run Shopify ProductIQ on Apify",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        520,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.apify.com/v2/acts/l6oz86Pv0VsqrUm2L/runs/last/key-value-stores/default/records/STORE_INTELLIGENCE_REPORT?token={{$env.APIFY_TOKEN}}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "a7d1e2b0-3333-4000-8000-000000000003",
+      "name": "HTTP Request — Fetch Executive AI Report",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        820,
+        300
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const report = $input.first().json || {};\nconst stores = Array.isArray(report.stores) ? report.stores : [];\n\nconst productItems = $('HTTP Request — Run Shopify ProductIQ on Apify')\n  .all()\n  .map((item) => item.json)\n  .filter((p) => p && typeof p === 'object' && p.title);\n\nconst topDiscounted = productItems\n  .filter((p) => typeof p.discount_percentage === 'number' && p.discount_percentage > 0)\n  .sort((a, b) => b.discount_percentage - a.discount_percentage)\n  .slice(0, 5);\n\nconst lines = [];\nlines.push('*Weekly Shopify Competitor Intelligence Digest*');\nlines.push(`Generated: ${report.generated_at || new Date().toISOString()} | Stores: ${stores.length} | Products analyzed: ${productItems.length}`);\nlines.push('');\n\nfor (const store of stores) {\n  const metrics = store.catalog_metrics || {};\n  const ai = store.ai_insights || {};\n  const gaps = Array.isArray(ai.competitive_gaps) ? ai.competitive_gaps : [];\n\n  lines.push(`*${store.store_domain || store.store_url}* (${store.products_extracted || 0} SKUs via ${store.scrape_source || 'unknown'})`);\n  if (ai.niche_category) {\n    lines.push(`• *Positioning:* ${ai.price_positioning || 'N/A'} — ${ai.niche_category}`);\n  }\n  if (ai.target_audience) {\n    lines.push(`• *Target Audience:* ${ai.target_audience}`);\n  }\n  lines.push(`• *Pricing KPIs:* Avg $${metrics.average_price ?? 'N/A'} | Median $${metrics.median_price ?? 'N/A'} | Discounted ${metrics.discounted_products_pct ?? 0}%`);\n  if (gaps.length > 0) {\n    lines.push('• *Competitive Gaps:*');\n    for (const gap of gaps.slice(0, 3)) {\n      lines.push(`   - ${gap}`);\n    }\n  }\n  if (ai.executive_summary) {\n    lines.push(`• *Summary:* ${ai.executive_summary}`);\n  }\n  lines.push('');\n}\n\nlines.push('*Top 5 Most Discounted Products*');\nif (topDiscounted.length === 0) {\n  lines.push('• No active compare-at discounts detected across the sampled products.');\n} else {\n  topDiscounted.forEach((p, idx) => {\n    const priceText = p.min_price != null ? `$${p.min_price}` : 'N/A';\n    const compareText = p.compare_at_price != null ? ` (was $${p.compare_at_price})` : '';\n    lines.push(`${idx + 1}. *${p.title}* (${p.store_domain || ''}) — *-${p.discount_percentage}%* | ${priceText}${compareText} | ${p.product_url}`);\n  });\n}\n\nconst slackText = lines.join('\\n');\n\nreturn [\n  {\n    json: {\n      generated_at: report.generated_at || new Date().toISOString(),\n      stores_count: stores.length,\n      products_analyzed: productItems.length,\n      top_discounted_products: topDiscounted,\n      stores_summary: stores,\n      slack_text: slackText\n    }\n  }\n];"
+      },
+      "id": "a7d1e2b0-4444-4000-8000-000000000004",
+      "name": "Format Executive Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0000000000",
+          "mode": "id"
+        },
+        "text": "={{ $json.slack_text }}",
+        "otherOptions": {
+          "mrkdwn": true
+        }
+      },
+      "id": "a7d1e2b0-5555-4000-8000-000000000005",
+      "name": "Slack — Send Weekly Competitor Digest",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        1400,
+        300
+      ],
+      "credentials": {
+        "slackApi": {
+          "id": "REPLACE_WITH_YOUR_SLACK_CREDENTIAL_ID",
+          "name": "Slack Account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Weekly Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request — Run Shopify ProductIQ on Apify",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request — Run Shopify ProductIQ on Apify": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request — Fetch Executive AI Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request — Fetch Executive AI Report": {
+      "main": [
+        [
+          {
+            "node": "Format Executive Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Executive Digest": {
+      "main": [
+        [
+          {
+            "node": "Slack — Send Weekly Competitor Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "UTC"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

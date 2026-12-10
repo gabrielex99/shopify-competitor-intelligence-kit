@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "apify": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@apify/actors-mcp-server",
+        "--actors",
+        "memorable_snow_g1k/shopify-product-iq"
+      ],
+      "env": {
+        "APIFY_TOKEN": "apify_api_YOUR_APIFY_TOKEN_HERE"
+      }
+    }
+  }
+}
