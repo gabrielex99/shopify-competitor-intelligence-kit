@@ -3,6 +3,38 @@
   "nodes": [
     {
       "parameters": {
+        "content": "## Setup Guide (2 Minutes)\n\n1. **Apify Token (`APIFY_TOKEN`)**: Add your token from [Apify Console -> API & Integrations](https://console.apify.com/settings/integrations) in **n8n Settings -> Variables** (or `.env`).\n2. **Actor Used**: [Shopify ProductIQ (`memorable_snow_g1k/shopify-product-iq`)](https://apify.com/memorable_snow_g1k/shopify-product-iq).\n3. **AI Enrichment (BYOK)**: Set `OPENROUTER_API_KEY` in n8n Variables, or change `enableAiEnrichment` to `false` in the Apify HTTP node for scraping-only mode.\n4. **Target Stores**: Edit `storeUrls` in the Apify HTTP node.\n5. **Slack**: Connect your Slack credential and set your Channel ID.",
+        "height": 320,
+        "width": 520,
+        "color": 4
+      },
+      "id": "a7d1e2b0-0000-4000-8000-000000000001",
+      "name": "Sticky Note — Setup & Requirements",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        240,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## How This Workflow Works\n\n- **Schedule Trigger**: Runs every Monday at 09:00 UTC.\n- **Run Shopify ProductIQ**: Scrapes `/products.json` (with collection & XML sitemap fallbacks) + runs AI niche/gap analysis.\n- **Fetch Executive AI Report**: Reads `STORE_INTELLIGENCE_REPORT` once (`executeOnce: true`).\n- **Format Executive Digest**: Merges store positioning, competitive gaps, and Top 5 highest-discount SKUs into a Slack digest.",
+        "height": 280,
+        "width": 520,
+        "color": 6
+      },
+      "id": "a7d1e2b0-0000-4000-8000-000000000002",
+      "name": "Sticky Note — Pipeline Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        820,
+        -40
+      ]
+    },
+    {
+      "parameters": {
         "rule": {
           "interval": [
             {
